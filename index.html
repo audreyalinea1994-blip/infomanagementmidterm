@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Process Management Course</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --surface-color: #1e293b;
+      --text-color: #f1f5f9;
+      --primary-color: #06b6d4;
+      --secondary-color: #64748b;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color);
+    }
+    .font-heading { font-family: 'Space Grotesk', sans-serif; }
+    .gradient-border {
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      padding: 2px;
+      border-radius: 12px;
+    }
+    .gradient-border-inner {
+      background: var(--surface-color);
+      border-radius: 10px;
+      height: 100%;
+    }
+    .bpmn-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--primary-color);
+      margin: 4px;
+    }
+    .bpmn-event { border-radius: 50%; }
+    .bpmn-task { border-radius: 8px; }
+    .bpmn-gateway { transform: rotate(45deg); }
+    .bpmn-gateway span { transform: rotate(-45deg); }
+    .tab-active {
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      color: white;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+      transition: width 0.5s ease;
+    }
+    .lesson-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(6, 182, 212, 0.2);
+    }
+    .quiz-option {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .quiz-option:hover {
+      border-color: var(--primary-color);
+      background: rgba(6, 182, 212, 0.1);
+    }
+    .quiz-option.selected {
+      border-color: var(--primary-color);
+      background: rgba(6, 182, 212, 0.2);
+    }
+    .quiz-option.correct {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.2);
+    }
+    .quiz-option.incorrect {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.2);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.4s ease forwards; }
+    .activity-item {
+      background: rgba(6, 182, 212, 0.1);
+      border-left: 3px solid var(--primary-color);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="min-h-full w-full" style="background: var(--bg-color);"><!-- Header -->
+   <header class="sticky top-0 z-50" style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(100, 116, 139, 0.2);">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #06b6d4, #8b5cf6);">
+        <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17a3 3 0 100-6 3 3 0 000 6z" /> <path d="M7 10v4M17 10v1M10 7h4M10 17h2" />
+        </svg>
+       </div>
+       <div>
+        <h1 id="header-title" class="font-heading font-bold text-lg" style="color: var(--text-color);">BPM &amp; BPMN Mastery</h1>
+        <p class="text-xs" style="color: var(--secondary-color);">Complete Learning Course</p>
+       </div>
+      </div>
+      <div class="flex items-center gap-4">
+       <div class="text-right hidden sm:block">
+        <p class="text-xs" style="color: var(--secondary-color);">Progress</p>
+        <p id="progress-text" class="font-heading font-semibold" style="color: var(--primary-color);">0%</p>
+       </div>
+       <div class="w-32 h-2 rounded-full overflow-hidden" style="background: var(--surface-color);">
+        <div id="progress-bar" class="h-full progress-fill" style="width: 0%;"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content -->
+   <main class="max-w-6xl mx-auto px-4 py-6"><!-- Welcome Section -->
+    <div id="welcome-section" class="mb-8 animate-fade">
+     <div class="gradient-border">
+      <div class="gradient-border-inner p-6">
+       <h2 id="welcome-title" class="font-heading text-2xl font-bold mb-2" style="color: var(--text-color);">Welcome to Business Process Management</h2>
+       <p id="welcome-text" class="mb-4" style="color: var(--secondary-color);">Master the fundamentals of BPM, BPMN notation, and Business Process Reengineering through interactive lessons, hands-on activities, and comprehensive quizzes.</p>
+       <div class="flex flex-wrap gap-4">
+        <div class="flex items-center gap-2"><span class="text-2xl">📚</span>
+         <div>
+          <p class="font-semibold text-sm" style="color: var(--text-color);">4 Modules</p>
+          <p class="text-xs" style="color: var(--secondary-color);">Comprehensive content</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-2"><span class="text-2xl">🎯</span>
+         <div>
+          <p class="font-semibold text-sm" style="color: var(--text-color);">8 Activities</p>
+          <p class="text-xs" style="color: var(--secondary-color);">Hands-on practice</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-2"><span class="text-2xl">✅</span>
+         <div>
+          <p class="font-semibold text-sm" style="color: var(--text-color);">4 Quizzes</p>
+          <p class="text-xs" style="color: var(--secondary-color);">Test your knowledge</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 mb-6"><button onclick="showView('lessons')" id="tab-lessons" class="tab-active px-4 py-2 rounded-lg font-medium text-sm transition-all"> 📖 Lessons </button> <button onclick="showView('current')" id="tab-current" class="px-4 py-2 rounded-lg font-medium text-sm transition-all" style="background: var(--surface-color); color: var(--secondary-color);"> 📝 Current Lesson </button> <button onclick="showView('progress')" id="tab-progress" class="px-4 py-2 rounded-lg font-medium text-sm transition-all" style="background: var(--surface-color); color: var(--secondary-color);"> 📊 My Progress </button>
+    </div><!-- Lessons Overview -->
+    <div id="view-lessons" class="animate-fade">
+     <div class="grid gap-4 md:grid-cols-2"><!-- Module 1 -->
+      <div class="lesson-card rounded-xl p-5 cursor-pointer transition-all" style="background: var(--surface-color);" onclick="openLesson(1)">
+       <div class="flex items-start justify-between mb-3"><span class="text-3xl">🏢</span> <span id="badge-1" class="px-2 py-1 rounded text-xs font-medium" style="background: rgba(6, 182, 212, 0.2); color: var(--primary-color);">Module 1</span>
+       </div>
+       <h3 class="font-heading font-semibold text-lg mb-2" style="color: var(--text-color);">Business Processes Fundamentals</h3>
+       <p class="text-sm mb-3" style="color: var(--secondary-color);">Understanding what business processes are, their types, and importance in organizations.</p>
+       <div class="flex items-center gap-2">
+        <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: rgba(100, 116, 139, 0.3);">
+         <div id="lesson-progress-1" class="h-full progress-fill" style="width: 0%;"></div>
+        </div><span id="lesson-status-1" class="text-xs" style="color: var(--secondary-color);">Not started</span>
+       </div>
+      </div><!-- Module 2 -->
+      <div class="lesson-card rounded-xl p-5 cursor-pointer transition-all" style="background: var(--surface-color);" onclick="openLesson(2)">
+       <div class="flex items-start justify-between mb-3"><span class="text-3xl">⚙️</span> <span class="px-2 py-1 rounded text-xs font-medium" style="background: rgba(139, 92, 246, 0.2); color: #8b5cf6;">Module 2</span>
+       </div>
+       <h3 class="font-heading font-semibold text-lg mb-2" style="color: var(--text-color);">Business Process Management (BPM)</h3>
+       <p class="text-sm mb-3" style="color: var(--secondary-color);">Learn the BPM lifecycle, methodologies, and how to implement effective process management.</p>
+       <div class="flex items-center gap-2">
+        <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: rgba(100, 116, 139, 0.3);">
+         <div id="lesson-progress-2" class="h-full progress-fill" style="width: 0%;"></div>
+        </div><span id="lesson-status-2" class="text-xs" style="color: var(--secondary-color);">Not started</span>
+       </div>
+      </div><!-- Module 3 -->
+      <div class="lesson-card rounded-xl p-5 cursor-pointer transition-all" style="background: var(--surface-color);" onclick="openLesson(3)">
+       <div class="flex items-start justify-between mb-3"><span class="text-3xl">📐</span> <span class="px-2 py-1 rounded text-xs font-medium" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">Module 3</span>
+       </div>
+       <h3 class="font-heading font-semibold text-lg mb-2" style="color: var(--text-color);">BPMN Basics</h3>
+       <p class="text-sm mb-3" style="color: var(--secondary-color);">Master Business Process Model and Notation - the standard for process modeling.</p>
+       <div class="flex items-center gap-2">
+        <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: rgba(100, 116, 139, 0.3);">
+         <div id="lesson-progress-3" class="h-full progress-fill" style="width: 0%;"></div>
+        </div><span id="lesson-status-3" class="text-xs" style="color: var(--secondary-color);">Not started</span>
+       </div>
+      </div><!-- Module 4 -->
+      <div class="lesson-card rounded-xl p-5 cursor-pointer transition-all" style="background: var(--surface-color);" onclick="openLesson(4)">
+       <div class="flex items-start justify-between mb-3"><span class="text-3xl">🔄</span> <span class="px-2 py-1 rounded text-xs font-medium" style="background: rgba(249, 115, 22, 0.2); color: #f97316;">Module 4</span>
+       </div>
+       <h3 class="font-heading font-semibold text-lg mb-2" style="color: var(--text-color);">Business Process Reengineering (BPR)</h3>
+       <p class="text-sm mb-3" style="color: var(--secondary-color);">Explore radical redesign methodologies and transformation strategies.</p>
+       <div class="flex items-center gap-2">
+        <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: rgba(100, 116, 139, 0.3);">
+         <div id="lesson-progress-4" class="h-full progress-fill" style="width: 0%;"></div>
+        </div><span id="lesson-status-4" class="text-xs" style="color: var(--secondary-color);">Not started</span>
+       </div>
+      </div>
+     </div>
+    </div><!-- Current Lesson View -->
+    <div id="view-current" class="hidden animate-fade">
+     <div id="lesson-content" class="rounded-xl p-6" style="background: var(--surface-color);">
+      <p class="text-center" style="color: var(--secondary-color);">Select a lesson from the Lessons tab to begin learning.</p>
+     </div>
+    </div><!-- Progress View -->
+    <div id="view-progress" class="hidden animate-fade">
+     <div class="rounded-xl p-6" style="background: var(--surface-color);">
+      <h3 class="font-heading font-semibold text-xl mb-4" style="color: var(--text-color);">📊 Your Learning Progress</h3>
+      <div id="progress-details" class="space-y-4">
+       <p style="color: var(--secondary-color);">Complete lessons and quizzes to track your progress here.</p>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      course_title: 'BPM & BPMN Mastery',
+      welcome_message: 'Master the fundamentals of BPM, BPMN notation, and Business Process Reengineering through interactive lessons, hands-on activities, and comprehensive quizzes.',
+      background_color: '#0f172a',
+      surface_color: '#1e293b',
+      text_color: '#f1f5f9',
+      primary_color: '#06b6d4',
+      secondary_color: '#64748b',
+      font_family: 'Space Grotesk',
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let progressData = [];
+    let currentLesson = null;
+    let currentQuizAnswers = {};
+
+    // Lesson content data
+    const lessons = {
+      1: {
+        title: 'Business Processes Fundamentals',
+        icon: '🏢',
+        sections: [
+          {
+            title: '1.1 What is a Business Process?',
+            content: `
+              <p class="mb-4">A <strong>business process</strong> is a collection of linked tasks or activities that, when completed, accomplish an organizational goal. It transforms inputs into outputs that create value for customers or stakeholders.</p>
+              
+              <div class="activity-item p-4 rounded-lg mb-4">
+                <h4 class="font-semibold mb-2" style="color: var(--primary-color);">🔑 Key Characteristics:</h4>
+                <ul class="list-disc list-inside space-y-1" style="color: var(--secondary-color);">
+                  <li><strong>Definable:</strong> Has clear boundaries, inputs, and outputs</li>
+                  <li><strong>Ordered:</strong> Activities follow a logical sequence</li>
+                  <li><strong>Customer-focused:</strong> Creates value for internal or external customers</li>
+                  <li><strong>Value-adding:</strong> Each step contributes to the final outcome</li>
+                  <li><strong>Cross-functional:</strong> Often spans multiple departments</li>
+                </ul>
+              </div>
+
+              <div class="p-4 rounded-lg mb-4" style="background: rgba(139, 92, 246, 0.1); border-left: 3px solid #8b5cf6;">
+                <h4 class="font-semibold mb-2" style="color: #8b5cf6;">📋 Example: Order-to-Cash Process</h4>
+                <p style="color: var(--secondary-color);">Customer places order → Order is validated → Inventory checked → Order fulfilled → Invoice sent → Payment received</p>
+              </div>
+            `
+          },
+          {
+            title: '1.2 Types of Business Processes',
+            content: `
+              <div class="grid gap-4 mb-4">
+                <div class="p-4 rounded-lg" style="background: rgba(6, 182, 212, 0.1);">
+                  <h4 class="font-semibold mb-2" style="color: var(--primary-color);">1. Core/Primary Processes</h4>
+                  <p class="mb-2" style="color: var(--secondary-color);">Directly create value for customers and generate revenue.</p>
+                  <p class="text-sm" style="color: var(--secondary-color);"><strong>Examples:</strong> Product development, Manufacturing, Sales, Service delivery</p>
+                </div>
+                
+                <div class="p-4 rounded-lg" style="background: rgba(139, 92, 246, 0.1);">
+                  <h4 class="font-semibold mb-2" style="color: #8b5cf6;">2. Support Processes</h4>
+                  <p class="mb-2" style="color: var(--secondary-color);">Enable core processes to function effectively.</p>
+                  <p class="text-sm" style="color: var(--secondary-color);"><strong>Examples:</strong> IT support, HR management, Accounting, Procurement</p>
+                </div>
+                
+                <div class="p-4 rounded-lg" style="background: rgba(16, 185, 129, 0.1);">
+                  <h4 class="font-semibold mb-2" style="color: #10b981;">3. Management Processes</h4>
+                  <p class="mb-2" style="color: var(--secondary-color);">Govern operations and strategic direction.</p>
+                  <p class="text-sm" style="color: var(--secondary-color);"><strong>Examples:</strong> Strategic planning, Performance management, Compliance</p>
+                </div>
+              </div>
+            `
+          },
+          {
+            title: '1.3 Process Hierarchy',
+            content: `
+              <p class="mb-4">Business processes exist at different levels of detail:</p>
+              
+              <div class="space-y-3 mb-4">
+                <div class="flex items-center gap-3 p-3 rounded-lg" style="background: rgba(6, 182, 212, 0.15);">
+                  <span class="text-2xl">🏔️</span>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Level 1: Process Area</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">High-level grouping (e.g., "Customer Management")</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-center gap-3 p-3 rounded-lg" style="background: rgba(6, 182, 212, 0.12);">
+                  <span class="text-2xl">⛰️</span>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Level 2: Process</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">End-to-end process (e.g., "Order Fulfillment")</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-center gap-3 p-3 rounded-lg" style="background: rgba(6, 182, 212, 0.09);">
+                  <span class="text-2xl">🗻</span>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Level 3: Sub-process</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Component of a process (e.g., "Verify Order")</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-center gap-3 p-3 rounded-lg" style="background: rgba(6, 182, 212, 0.06);">
+                  <span class="text-2xl">🪨</span>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Level 4: Activity/Task</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Individual work step (e.g., "Check inventory")</p>
+                  </div>
+                </div>
+              </div>
+            `
+          }
+        ],
+        activity: {
+          title: '🎯 Activity: Identify Business Processes',
+          description: 'Think about an organization you know (workplace, school, or a company you interact with). Identify at least one example of each process type:',
+          tasks: [
+            'Identify ONE core process that directly serves customers',
+            'Identify ONE support process that helps the organization function',
+            'Identify ONE management process that governs operations',
+            'For your core process, list 3-4 main steps involved'
+          ]
+        },
+        quiz: [
+          {
+            question: 'Which of the following BEST describes a business process?',
+            options: [
+              'A single task performed by one person',
+              'A collection of linked activities that accomplish an organizational goal',
+              'A software application used in business',
+              'The organizational chart of a company'
+            ],
+            correct: 1,
+            explanation: 'A business process is a collection of linked tasks or activities that, when completed, accomplish an organizational goal and create value.'
+          },
+          {
+            question: 'Which process type directly creates value for customers?',
+            options: [
+              'Support processes',
+              'Management processes',
+              'Core/Primary processes',
+              'Administrative processes'
+            ],
+            correct: 2,
+            explanation: 'Core or Primary processes directly create value for customers and generate revenue for the organization.'
+          },
+          {
+            question: 'HR Management is typically classified as which type of process?',
+            options: [
+              'Core process',
+              'Support process',
+              'Management process',
+              'Customer process'
+            ],
+            correct: 1,
+            explanation: 'HR Management is a support process that enables core processes to function effectively by managing the workforce.'
+          },
+          {
+            question: 'In the process hierarchy, what level would "Check customer credit" belong to?',
+            options: [
+              'Process Area',
+              'Process',
+              'Sub-process',
+              'Activity/Task'
+            ],
+            correct: 3,
+            explanation: '"Check customer credit" is an individual work step or task, the most granular level in the process hierarchy.'
+          },
+          {
+            question: 'Which is NOT a key characteristic of a business process?',
+            options: [
+              'Definable boundaries',
+              'Random sequence of activities',
+              'Customer focus',
+              'Value-adding steps'
+            ],
+            correct: 1,
+            explanation: 'Business processes have an ordered, logical sequence - not random. Activities follow a defined flow from start to end.'
+          }
+        ]
+      },
+      2: {
+        title: 'Business Process Management (BPM)',
+        icon: '⚙️',
+        sections: [
+          {
+            title: '2.1 What is BPM?',
+            content: `
+              <p class="mb-4"><strong>Business Process Management (BPM)</strong> is a systematic approach to improving an organization's workflows and processes. It combines methods, tools, and technologies to design, model, execute, monitor, and optimize business processes.</p>
+              
+              <div class="activity-item p-4 rounded-lg mb-4">
+                <h4 class="font-semibold mb-2" style="color: var(--primary-color);">🎯 BPM Goals:</h4>
+                <ul class="list-disc list-inside space-y-1" style="color: var(--secondary-color);">
+                  <li>Increase efficiency and reduce costs</li>
+                  <li>Improve quality and consistency</li>
+                  <li>Enhance customer satisfaction</li>
+                  <li>Enable agility and adaptability</li>
+                  <li>Ensure compliance and reduce risk</li>
+                </ul>
+              </div>
+
+              <div class="p-4 rounded-lg" style="background: rgba(249, 115, 22, 0.1); border-left: 3px solid #f97316;">
+                <h4 class="font-semibold mb-2" style="color: #f97316;">⚠️ BPM vs. Project Management</h4>
+                <p style="color: var(--secondary-color);">BPM focuses on <strong>ongoing, repeatable processes</strong>, while Project Management deals with <strong>unique, temporary endeavors</strong> with a defined end.</p>
+              </div>
+            `
+          },
+          {
+            title: '2.2 The BPM Lifecycle',
+            content: `
+              <p class="mb-4">BPM follows a continuous improvement cycle with these phases:</p>
+              
+              <div class="grid gap-3 mb-4">
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(6, 182, 212, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background: var(--primary-color); color: var(--bg-color);">1</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Design</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Identify existing processes, analyze requirements, and design improved processes. Create process models and documentation.</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(139, 92, 246, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background: #8b5cf6; color: white;">2</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Model</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Create visual representations using BPMN or other notations. Simulate and validate process behavior.</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(16, 185, 129, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background: #10b981; color: white;">3</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Execute</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Implement the process, either manually or through automation. Deploy supporting systems and train staff.</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(249, 115, 22, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background: #f97316; color: white;">4</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Monitor</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Track process performance using KPIs. Collect data on cycle time, costs, quality, and throughput.</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(236, 72, 153, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background: #ec4899; color: white;">5</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Optimize</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Analyze performance data, identify bottlenecks, and implement improvements. Return to Design phase.</p>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            title: '2.3 Key BPM Concepts',
+            content: `
+              <div class="space-y-4 mb-4">
+                <div class="p-4 rounded-lg" style="background: var(--bg-color);">
+                  <h4 class="font-semibold mb-2" style="color: var(--primary-color);">📊 Process Metrics (KPIs)</h4>
+                  <ul class="grid grid-cols-2 gap-2 text-sm" style="color: var(--secondary-color);">
+                    <li>• <strong>Cycle Time:</strong> Total process duration</li>
+                    <li>• <strong>Throughput:</strong> Volume processed</li>
+                    <li>• <strong>Cost per Transaction:</strong> Resource usage</li>
+                    <li>• <strong>Error Rate:</strong> Quality measure</li>
+                    <li>• <strong>Customer Satisfaction:</strong> Outcome quality</li>
+                    <li>• <strong>First-Pass Yield:</strong> Right first time %</li>
+                  </ul>
+                </div>
+                
+                <div class="p-4 rounded-lg" style="background: var(--bg-color);">
+                  <h4 class="font-semibold mb-2" style="color: #8b5cf6;">👤 Process Owner</h4>
+                  <p class="text-sm" style="color: var(--secondary-color);">A person accountable for the end-to-end performance of a process. Responsible for ensuring the process meets its objectives and for driving continuous improvement.</p>
+                </div>
+                
+                <div class="p-4 rounded-lg" style="background: var(--bg-color);">
+                  <h4 class="font-semibold mb-2" style="color: #10b981;">🔧 Process Automation</h4>
+                  <p class="text-sm" style="color: var(--secondary-color);">Using technology to execute recurring tasks or processes where manual effort can be replaced. Includes workflow automation, RPA (Robotic Process Automation), and AI-powered automation.</p>
+                </div>
+              </div>
+            `
+          }
+        ],
+        activity: {
+          title: '🎯 Activity: BPM Lifecycle Application',
+          description: 'Apply the BPM lifecycle to improve a process you encounter regularly:',
+          tasks: [
+            'Choose a process (e.g., expense reimbursement, customer onboarding)',
+            'DESIGN: Document the current process steps (As-Is)',
+            'MODEL: Sketch a simple flowchart of the process',
+            'MONITOR: What KPIs would you measure?',
+            'OPTIMIZE: Identify one improvement opportunity'
+          ]
+        },
+        quiz: [
+          {
+            question: 'What is the PRIMARY goal of Business Process Management?',
+            options: [
+              'To create organizational charts',
+              'To systematically improve workflows and processes',
+              'To manage individual projects',
+              'To replace all employees with automation'
+            ],
+            correct: 1,
+            explanation: 'BPM is a systematic approach to improving an organization\'s workflows and processes through continuous analysis and optimization.'
+          },
+          {
+            question: 'Which phase of the BPM lifecycle involves tracking KPIs?',
+            options: [
+              'Design',
+              'Execute',
+              'Monitor',
+              'Optimize'
+            ],
+            correct: 2,
+            explanation: 'The Monitor phase tracks process performance using Key Performance Indicators (KPIs) to collect data on efficiency and effectiveness.'
+          },
+          {
+            question: 'What is the role of a Process Owner?',
+            options: [
+              'To perform all tasks in the process',
+              'To be accountable for end-to-end process performance',
+              'To write all process documentation',
+              'To approve all process changes'
+            ],
+            correct: 1,
+            explanation: 'A Process Owner is accountable for the end-to-end performance of a process and responsible for driving continuous improvement.'
+          },
+          {
+            question: 'Which metric measures how long a process takes from start to finish?',
+            options: [
+              'Throughput',
+              'Error Rate',
+              'Cycle Time',
+              'First-Pass Yield'
+            ],
+            correct: 2,
+            explanation: 'Cycle Time measures the total duration of a process from initiation to completion.'
+          },
+          {
+            question: 'In the BPM lifecycle, what happens after the Optimize phase?',
+            options: [
+              'The process ends',
+              'Return to the Design phase',
+              'Move to implementation',
+              'Archive the process'
+            ],
+            correct: 1,
+            explanation: 'BPM is a continuous improvement cycle. After optimization, you return to Design to implement and refine improvements.'
+          }
+        ]
+      },
+      3: {
+        title: 'BPMN Basics',
+        icon: '📐',
+        sections: [
+          {
+            title: '3.1 Introduction to BPMN',
+            content: `
+              <p class="mb-4"><strong>Business Process Model and Notation (BPMN)</strong> is an international standard (ISO/IEC 19510) for graphically representing business processes. It provides a common language for stakeholders to communicate process designs.</p>
+              
+              <div class="activity-item p-4 rounded-lg mb-4">
+                <h4 class="font-semibold mb-2" style="color: var(--primary-color);">✨ Why BPMN?</h4>
+                <ul class="list-disc list-inside space-y-1" style="color: var(--secondary-color);">
+                  <li>Standardized notation understood globally</li>
+                  <li>Bridges gap between business and IT</li>
+                  <li>Supports process automation</li>
+                  <li>Enables clear communication</li>
+                  <li>Machine-readable for execution</li>
+                </ul>
+              </div>
+
+              <div class="p-4 rounded-lg" style="background: rgba(6, 182, 212, 0.1); border-left: 3px solid var(--primary-color);">
+                <h4 class="font-semibold mb-2" style="color: var(--primary-color);">📌 BPMN 2.0</h4>
+                <p style="color: var(--secondary-color);">The current version (BPMN 2.0) was released in 2011 and includes over 100 symbols, though most processes can be modeled with about 20 core elements.</p>
+              </div>
+            `
+          },
+          {
+            title: '3.2 Core BPMN Elements',
+            content: `
+              <h4 class="font-semibold mb-3" style="color: var(--text-color);">Flow Objects</h4>
+              
+              <div class="grid gap-4 mb-6">
+                <div class="p-4 rounded-lg" style="background: var(--bg-color);">
+                  <div class="flex items-center gap-4 mb-2">
+                    <div class="bpmn-symbol bpmn-event">
+                      <span style="color: var(--primary-color);">○</span>
+                    </div>
+                    <div>
+                      <h5 class="font-semibold" style="color: var(--text-color);">Events</h5>
+                      <p class="text-sm" style="color: var(--secondary-color);">Something that happens during a process</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-4 mt-3 flex-wrap">
+                    <div class="text-center">
+                      <div class="w-10 h-10 rounded-full border-2 mx-auto mb-1" style="border-color: #10b981;"></div>
+                      <span class="text-xs" style="color: var(--secondary-color);">Start</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="w-10 h-10 rounded-full border-2 mx-auto mb-1" style="border-color: var(--primary-color);"></div>
+                      <span class="text-xs" style="color: var(--secondary-color);">Intermediate</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="w-10 h-10 rounded-full border-4 mx-auto mb-1" style="border-color: #ef4444;"></div>
+                      <span class="text-xs" style="color: var(--secondary-color);">End</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="p-4 rounded-lg" style="background: var(--bg-color);">
+                  <div class="flex items-center gap-4 mb-2">
+                    <div class="bpmn-symbol bpmn-task">
+                      <span style="color: var(--primary-color);">☐</span>
+                    </div>
+                    <div>
+                      <h5 class="font-semibold" style="color: var(--text-color);">Activities</h5>
+                      <p class="text-sm" style="color: var(--secondary-color);">Work performed in a process</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-4 mt-3 flex-wrap">
+                    <div class="text-center">
+                      <div class="w-16 h-10 rounded-lg border-2 mx-auto mb-1 flex items-center justify-center text-xs" style="border-color: var(--primary-color); color: var(--secondary-color);">Task</div>
+                      <span class="text-xs" style="color: var(--secondary-color);">Task</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="w-16 h-10 rounded-lg border-2 mx-auto mb-1 flex items-center justify-center text-xs" style="border-color: var(--primary-color); color: var(--secondary-color);">[+]</div>
+                      <span class="text-xs" style="color: var(--secondary-color);">Sub-process</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="p-4 rounded-lg" style="background: var(--bg-color);">
+                  <div class="flex items-center gap-4 mb-2">
+                    <div class="bpmn-symbol bpmn-gateway">
+                      <span style="color: var(--primary-color);">◇</span>
+                    </div>
+                    <div>
+                      <h5 class="font-semibold" style="color: var(--text-color);">Gateways</h5>
+                      <p class="text-sm" style="color: var(--secondary-color);">Control flow divergence and convergence</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-4 mt-3 flex-wrap">
+                    <div class="text-center">
+                      <div class="w-8 h-8 border-2 rotate-45 mx-auto mb-2 flex items-center justify-center" style="border-color: #f59e0b;">
+                        <span class="-rotate-45 text-xs" style="color: #f59e0b;">×</span>
+                      </div>
+                      <span class="text-xs" style="color: var(--secondary-color);">Exclusive (XOR)</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="w-8 h-8 border-2 rotate-45 mx-auto mb-2 flex items-center justify-center" style="border-color: #f59e0b;">
+                        <span class="-rotate-45 text-xs" style="color: #f59e0b;">+</span>
+                      </div>
+                      <span class="text-xs" style="color: var(--secondary-color);">Parallel (AND)</span>
+                    </div>
+                    <div class="text-center">
+                      <div class="w-8 h-8 border-2 rotate-45 mx-auto mb-2 flex items-center justify-center" style="border-color: #f59e0b;">
+                        <span class="-rotate-45 text-xs" style="color: #f59e0b;">○</span>
+                      </div>
+                      <span class="text-xs" style="color: var(--secondary-color);">Inclusive (OR)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            title: '3.3 Connecting Objects & Swimlanes',
+            content: `
+              <h4 class="font-semibold mb-3" style="color: var(--text-color);">Connecting Objects</h4>
+              
+              <div class="space-y-3 mb-6">
+                <div class="flex items-center gap-4 p-3 rounded-lg" style="background: var(--bg-color);">
+                  <div class="w-20 flex items-center">
+                    <div class="h-0.5 w-full" style="background: var(--text-color);"></div>
+                    <div style="color: var(--text-color);">▶</div>
+                  </div>
+                  <div>
+                    <h5 class="font-semibold text-sm" style="color: var(--text-color);">Sequence Flow</h5>
+                    <p class="text-xs" style="color: var(--secondary-color);">Order of activities within a process</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-center gap-4 p-3 rounded-lg" style="background: var(--bg-color);">
+                  <div class="w-20 flex items-center">
+                    <div class="h-0.5 w-full border-t-2 border-dashed" style="border-color: var(--text-color);"></div>
+                    <div style="color: var(--text-color);">▶</div>
+                  </div>
+                  <div>
+                    <h5 class="font-semibold text-sm" style="color: var(--text-color);">Message Flow</h5>
+                    <p class="text-xs" style="color: var(--secondary-color);">Communication between participants</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-center gap-4 p-3 rounded-lg" style="background: var(--bg-color);">
+                  <div class="w-20 flex items-center">
+                    <div class="h-0.5 w-full border-t border-dotted" style="border-color: var(--secondary-color);"></div>
+                  </div>
+                  <div>
+                    <h5 class="font-semibold text-sm" style="color: var(--text-color);">Association</h5>
+                    <p class="text-xs" style="color: var(--secondary-color);">Links artifacts to flow objects</p>
+                  </div>
+                </div>
+              </div>
+
+              <h4 class="font-semibold mb-3" style="color: var(--text-color);">Swimlanes</h4>
+              
+              <div class="p-4 rounded-lg mb-4" style="background: var(--bg-color);">
+                <div class="border-2 rounded-lg overflow-hidden" style="border-color: var(--primary-color);">
+                  <div class="p-2 text-center text-sm font-medium" style="background: rgba(6, 182, 212, 0.2); color: var(--primary-color);">Pool: Organization</div>
+                  <div class="grid grid-cols-3 divide-x" style="border-color: var(--secondary-color);">
+                    <div class="p-3 text-center">
+                      <p class="text-xs font-medium mb-2" style="color: var(--text-color);">Lane: Sales</p>
+                      <div class="w-8 h-6 rounded border mx-auto" style="border-color: var(--secondary-color);"></div>
+                    </div>
+                    <div class="p-3 text-center" style="border-color: rgba(100, 116, 139, 0.3);">
+                      <p class="text-xs font-medium mb-2" style="color: var(--text-color);">Lane: Finance</p>
+                      <div class="w-8 h-6 rounded border mx-auto" style="border-color: var(--secondary-color);"></div>
+                    </div>
+                    <div class="p-3 text-center" style="border-color: rgba(100, 116, 139, 0.3);">
+                      <p class="text-xs font-medium mb-2" style="color: var(--text-color);">Lane: Shipping</p>
+                      <div class="w-8 h-6 rounded border mx-auto" style="border-color: var(--secondary-color);"></div>
+                    </div>
+                  </div>
+                </div>
+                <p class="text-xs mt-2 text-center" style="color: var(--secondary-color);">Pools represent participants; Lanes divide responsibilities</p>
+              </div>
+            `
+          },
+          {
+            title: '3.4 Simple BPMN Example',
+            content: `
+              <p class="mb-4">Here's a simple order processing workflow in BPMN:</p>
+              
+              <div class="p-4 rounded-lg mb-4 overflow-x-auto" style="background: var(--bg-color);">
+                <div class="flex items-center gap-2 min-w-max justify-center">
+                  <div class="w-8 h-8 rounded-full border-2 flex items-center justify-center" style="border-color: #10b981;">
+                    <span class="text-xs" style="color: #10b981;">▶</span>
+                  </div>
+                  <div class="w-8 h-0.5" style="background: var(--text-color);"></div>
+                  <div class="px-3 py-2 rounded-lg border-2 text-xs" style="border-color: var(--primary-color); color: var(--text-color);">Receive Order</div>
+                  <div class="w-8 h-0.5" style="background: var(--text-color);"></div>
+                  <div class="w-6 h-6 border-2 rotate-45 flex items-center justify-center" style="border-color: #f59e0b;">
+                    <span class="-rotate-45 text-xs" style="color: #f59e0b;">×</span>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <div class="flex items-center gap-2">
+                      <div class="w-6 h-0.5" style="background: var(--text-color);"></div>
+                      <div class="px-2 py-1 rounded border text-xs" style="border-color: var(--primary-color); color: var(--text-color);">In Stock</div>
+                      <div class="w-6 h-0.5" style="background: var(--text-color);"></div>
+                    </div>
+                  </div>
+                  <div class="px-3 py-2 rounded-lg border-2 text-xs" style="border-color: var(--primary-color); color: var(--text-color);">Ship Order</div>
+                  <div class="w-8 h-0.5" style="background: var(--text-color);"></div>
+                  <div class="w-8 h-8 rounded-full border-4 flex items-center justify-center" style="border-color: #ef4444;">
+                    <span class="text-xs" style="color: #ef4444;">■</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="activity-item p-4 rounded-lg">
+                <h4 class="font-semibold mb-2" style="color: var(--primary-color);">🔍 Reading the Diagram:</h4>
+                <ol class="list-decimal list-inside space-y-1 text-sm" style="color: var(--secondary-color);">
+                  <li>Process starts with a Start Event (thin green circle)</li>
+                  <li>"Receive Order" task is performed</li>
+                  <li>Exclusive Gateway (×) checks if item is in stock</li>
+                  <li>If yes, "Ship Order" task is performed</li>
+                  <li>Process ends with End Event (thick red circle)</li>
+                </ol>
+              </div>
+            `
+          }
+        ],
+        activity: {
+          title: '🎯 Activity: Create a BPMN Diagram',
+          description: 'Practice creating a BPMN diagram for the following scenario:',
+          tasks: [
+            'Scenario: A customer submits a support ticket. Support team reviews it. If urgent, escalate to manager; if not, assign to available agent. Agent resolves issue and closes ticket.',
+            'Identify the Start and End events',
+            'List all Tasks/Activities needed',
+            'Identify where you need a Gateway (what type?)',
+            'Sketch the complete flow using BPMN symbols'
+          ]
+        },
+        quiz: [
+          {
+            question: 'What does BPMN stand for?',
+            options: [
+              'Business Process Management Notation',
+              'Business Process Model and Notation',
+              'Business Procedure Modeling Network',
+              'Basic Process Management Notes'
+            ],
+            correct: 1,
+            explanation: 'BPMN stands for Business Process Model and Notation, the international standard for process modeling.'
+          },
+          {
+            question: 'Which BPMN symbol represents a decision point?',
+            options: [
+              'Circle (Event)',
+              'Rectangle (Task)',
+              'Diamond (Gateway)',
+              'Arrow (Flow)'
+            ],
+            correct: 2,
+            explanation: 'Gateways are diamond-shaped symbols that represent decision points where the process flow can diverge or converge.'
+          },
+          {
+            question: 'What type of gateway should you use when the process must take EXACTLY ONE path?',
+            options: [
+              'Parallel Gateway (AND)',
+              'Inclusive Gateway (OR)',
+              'Exclusive Gateway (XOR)',
+              'Complex Gateway'
+            ],
+            correct: 2,
+            explanation: 'Exclusive Gateway (XOR) is used when exactly one path must be chosen based on conditions.'
+          },
+          {
+            question: 'In BPMN, what do Pools and Lanes represent?',
+            options: [
+              'Start and End points',
+              'Participants and responsibilities',
+              'Data storage locations',
+              'Time delays'
+            ],
+            correct: 1,
+            explanation: 'Pools represent participants (organizations or roles), and Lanes divide responsibilities within a Pool.'
+          },
+          {
+            question: 'Which line type shows communication between different participants?',
+            options: [
+              'Sequence Flow (solid line)',
+              'Message Flow (dashed line)',
+              'Association (dotted line)',
+              'Data Flow (double line)'
+            ],
+            correct: 1,
+            explanation: 'Message Flow (dashed line with open arrowhead) shows communication between different participants or pools.'
+          }
+        ]
+      },
+      4: {
+        title: 'Business Process Reengineering (BPR)',
+        icon: '🔄',
+        sections: [
+          {
+            title: '4.1 What is BPR?',
+            content: `
+              <p class="mb-4"><strong>Business Process Reengineering (BPR)</strong> is the fundamental rethinking and radical redesign of business processes to achieve dramatic improvements in critical measures of performance such as cost, quality, service, and speed.</p>
+              
+              <div class="p-4 rounded-lg mb-4" style="background: rgba(249, 115, 22, 0.1); border-left: 3px solid #f97316;">
+                <h4 class="font-semibold mb-2" style="color: #f97316;">📜 Origin</h4>
+                <p style="color: var(--secondary-color);">BPR was introduced by Michael Hammer and James Champy in their 1993 book "Reengineering the Corporation." They advocated for "starting over" rather than incremental improvements.</p>
+              </div>
+
+              <div class="activity-item p-4 rounded-lg mb-4">
+                <h4 class="font-semibold mb-2" style="color: var(--primary-color);">🔑 Key Principles of BPR:</h4>
+                <ul class="list-disc list-inside space-y-1" style="color: var(--secondary-color);">
+                  <li><strong>Fundamental:</strong> Ask "Why do we do what we do?"</li>
+                  <li><strong>Radical:</strong> Get to the root of things, not superficial changes</li>
+                  <li><strong>Dramatic:</strong> Achieve quantum leaps, not marginal improvements</li>
+                  <li><strong>Processes:</strong> Focus on end-to-end processes, not tasks or departments</li>
+                </ul>
+              </div>
+            `
+          },
+          {
+            title: '4.2 BPR vs. Continuous Improvement',
+            content: `
+              <div class="overflow-x-auto mb-4">
+                <table class="w-full text-sm" style="min-width: 400px;">
+                  <thead>
+                    <tr style="background: rgba(6, 182, 212, 0.2);">
+                      <th class="p-3 text-left font-semibold" style="color: var(--primary-color);">Aspect</th>
+                      <th class="p-3 text-left font-semibold" style="color: var(--primary-color);">BPR</th>
+                      <th class="p-3 text-left font-semibold" style="color: var(--primary-color);">Continuous Improvement</th>
+                    </tr>
+                  </thead>
+                  <tbody style="color: var(--secondary-color);">
+                    <tr style="background: var(--bg-color);">
+                      <td class="p-3 font-medium">Scope</td>
+                      <td class="p-3">Radical, complete redesign</td>
+                      <td class="p-3">Incremental, ongoing changes</td>
+                    </tr>
+                    <tr style="background: rgba(30, 41, 59, 0.5);">
+                      <td class="p-3 font-medium">Starting Point</td>
+                      <td class="p-3">"Clean slate" - from scratch</td>
+                      <td class="p-3">Existing process</td>
+                    </tr>
+                    <tr style="background: var(--bg-color);">
+                      <td class="p-3 font-medium">Frequency</td>
+                      <td class="p-3">One-time initiative</td>
+                      <td class="p-3">Ongoing, cyclical</td>
+                    </tr>
+                    <tr style="background: rgba(30, 41, 59, 0.5);">
+                      <td class="p-3 font-medium">Risk Level</td>
+                      <td class="p-3">High</td>
+                      <td class="p-3">Low</td>
+                    </tr>
+                    <tr style="background: var(--bg-color);">
+                      <td class="p-3 font-medium">Expected Results</td>
+                      <td class="p-3">50-90% improvement</td>
+                      <td class="p-3">5-15% improvement</td>
+                    </tr>
+                    <tr style="background: rgba(30, 41, 59, 0.5);">
+                      <td class="p-3 font-medium">Time to Results</td>
+                      <td class="p-3">12-24 months</td>
+                      <td class="p-3">Ongoing, gradual</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            `
+          },
+          {
+            title: '4.3 BPR Methodology',
+            content: `
+              <p class="mb-4">A typical BPR initiative follows these phases:</p>
+              
+              <div class="space-y-3 mb-4">
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(239, 68, 68, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm" style="background: #ef4444; color: white;">1</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Envision</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Develop a business vision and process objectives. Secure executive sponsorship and build the case for change.</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(249, 115, 22, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm" style="background: #f97316; color: white;">2</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Initiate</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Identify processes for reengineering. Form cross-functional teams. Understand current process ("As-Is").</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(234, 179, 8, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm" style="background: #eab308; color: white;">3</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Diagnose</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Document existing processes. Identify problems, bottlenecks, and root causes. Benchmark against best practices.</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(16, 185, 129, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm" style="background: #10b981; color: white;">4</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Redesign</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Design the new process ("To-Be"). Challenge all assumptions. Leverage technology. Prototype and simulate.</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-start gap-3 p-4 rounded-lg" style="background: rgba(6, 182, 212, 0.1);">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm" style="background: var(--primary-color); color: var(--bg-color);">5</div>
+                  <div>
+                    <h4 class="font-semibold" style="color: var(--text-color);">Reconstruct</h4>
+                    <p class="text-sm" style="color: var(--secondary-color);">Implement the new process. Manage change and training. Monitor results and adjust.</p>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            title: '4.4 BPR Success Factors & Risks',
+            content: `
+              <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div class="p-4 rounded-lg" style="background: rgba(16, 185, 129, 0.1);">
+                  <h4 class="font-semibold mb-3" style="color: #10b981;">✅ Success Factors</h4>
+                  <ul class="space-y-2 text-sm" style="color: var(--secondary-color);">
+                    <li>• Strong executive sponsorship</li>
+                    <li>• Clear vision and objectives</li>
+                    <li>• Cross-functional team involvement</li>
+                    <li>• Effective change management</li>
+                    <li>• Focus on customer value</li>
+                    <li>• Adequate resources and time</li>
+                    <li>• Technology as enabler, not driver</li>
+                  </ul>
+                </div>
+                
+                <div class="p-4 rounded-lg" style="background: rgba(239, 68, 68, 0.1);">
+                  <h4 class="font-semibold mb-3" style="color: #ef4444;">⚠️ Common Risks</h4>
+                  <ul class="space-y-2 text-sm" style="color: var(--secondary-color);">
+                    <li>• Lack of top management commitment</li>
+                    <li>• Resistance to change</li>
+                    <li>• Unrealistic expectations</li>
+                    <li>• Poor communication</li>
+                    <li>• Ignoring organizational culture</li>
+                    <li>• Technology-focused vs process-focused</li>
+                    <li>• Neglecting the human element</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-lg" style="background: rgba(139, 92, 246, 0.1); border-left: 3px solid #8b5cf6;">
+                <h4 class="font-semibold mb-2" style="color: #8b5cf6;">📊 Industry Statistics</h4>
+                <p style="color: var(--secondary-color);">Studies show that 50-70% of BPR projects fail to achieve their intended goals, primarily due to change management issues and lack of sustained leadership commitment.</p>
+              </div>
+            `
+          }
+        ],
+        activity: {
+          title: '🎯 Activity: BPR Case Analysis',
+          description: 'Analyze a potential BPR opportunity:',
+          tasks: [
+            'Think of a process that seems inefficient or outdated (at work, school, or a service you use)',
+            'ENVISION: What would the ideal outcome look like? What dramatic improvement would you want?',
+            'DIAGNOSE: List 3 major problems or inefficiencies with the current process',
+            'REDESIGN: If you could start from scratch, how would you design it differently?',
+            'RISKS: What resistance or challenges might you face implementing this change?'
+          ]
+        },
+        quiz: [
+          {
+            question: 'Who introduced the concept of Business Process Reengineering?',
+            options: [
+              'Peter Drucker',
+              'Michael Porter',
+              'Michael Hammer and James Champy',
+              'W. Edwards Deming'
+            ],
+            correct: 2,
+            explanation: 'Michael Hammer and James Champy introduced BPR in their 1993 book "Reengineering the Corporation."'
+          },
+          {
+            question: 'What type of improvement does BPR aim to achieve?',
+            options: [
+              'Incremental (5-10%)',
+              'Moderate (15-25%)',
+              'Significant (25-40%)',
+              'Dramatic (50-90%)'
+            ],
+            correct: 3,
+            explanation: 'BPR aims for dramatic improvements (50-90%) through radical redesign, not incremental changes.'
+          },
+          {
+            question: 'Which is NOT a key principle of BPR?',
+            options: [
+              'Fundamental rethinking',
+              'Radical redesign',
+              'Incremental improvement',
+              'Focus on processes'
+            ],
+            correct: 2,
+            explanation: 'Incremental improvement is the opposite of BPR. BPR focuses on radical, dramatic changes, not small improvements.'
+          },
+          {
+            question: 'What is the biggest risk factor in BPR projects?',
+            options: [
+              'Technology limitations',
+              'Budget constraints',
+              'Change management and human factors',
+              'Time constraints'
+            ],
+            correct: 2,
+            explanation: 'Most BPR failures are due to change management issues and resistance to change, not technical or resource limitations.'
+          },
+          {
+            question: 'In the BPR methodology, what happens in the "Diagnose" phase?',
+            options: [
+              'Design the new process',
+              'Implement the changes',
+              'Document existing processes and identify problems',
+              'Secure executive sponsorship'
+            ],
+            correct: 2,
+            explanation: 'The Diagnose phase involves documenting existing (As-Is) processes, identifying problems and bottlenecks, and benchmarking.'
+          }
+        ]
+      }
+    };
+
+    // Initialize SDKs
+    async function initSDKs() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...config, ...newConfig };
+            applyConfig();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (v) => window.elementSdk.setConfig({ background_color: v })
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (v) => window.elementSdk.setConfig({ surface_color: v })
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (v) => window.elementSdk.setConfig({ text_color: v })
+              },
+              {
+                get: () => cfg.primary_color || defaultConfig.primary_color,
+                set: (v) => window.elementSdk.setConfig({ primary_color: v })
+              },
+              {
+                get: () => cfg.secondary_color || defaultConfig.secondary_color,
+                set: (v) => window.elementSdk.setConfig({ secondary_color: v })
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => cfg.font_family || defaultConfig.font_family,
+              set: (v) => window.elementSdk.setConfig({ font_family: v })
+            },
+            fontSizeable: {
+              get: () => cfg.font_size || defaultConfig.font_size,
+              set: (v) => window.elementSdk.setConfig({ font_size: v })
+            }
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['course_title', cfg.course_title || defaultConfig.course_title],
+            ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message]
+          ])
+        });
+      }
+
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const dataHandler = {
+          onDataChanged(data) {
+            progressData = data;
+            updateProgressUI();
+          }
+        };
+        
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+
+    function applyConfig() {
+      const root = document.documentElement;
+      root.style.setProperty('--bg-color', config.background_color || defaultConfig.background_color);
+      root.style.setProperty('--surface-color', config.surface_color || defaultConfig.surface_color);
+      root.style.setProperty('--text-color', config.text_color || defaultConfig.text_color);
+      root.style.setProperty('--primary-color', config.primary_color || defaultConfig.primary_color);
+      root.style.setProperty('--secondary-color', config.secondary_color || defaultConfig.secondary_color);
+
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      document.querySelectorAll('.font-heading').forEach(el => {
+        el.style.fontFamily = `${fontFamily}, sans-serif`;
+      });
+
+      document.body.style.fontSize = `${fontSize}px`;
+
+      const headerTitle = document.getElementById('header-title');
+      if (headerTitle) headerTitle.textContent = config.course_title || defaultConfig.course_title;
+
+      const welcomeText = document.getElementById('welcome-text');
+      if (welcomeText) welcomeText.textContent = config.welcome_message || defaultConfig.welcome_message;
+    }
+
+    function showView(view) {
+      const views = ['lessons', 'current', 'progress'];
+      views.forEach(v => {
+        const viewEl = document.getElementById(`view-${v}`);
+        const tabEl = document.getElementById(`tab-${v}`);
+        if (v === view) {
+          viewEl.classList.remove('hidden');
+          tabEl.classList.add('tab-active');
+          tabEl.style.background = '';
+          tabEl.style.color = '';
+        } else {
+          viewEl.classList.add('hidden');
+          tabEl.classList.remove('tab-active');
+          tabEl.style.background = 'var(--surface-color)';
+          tabEl.style.color = 'var(--secondary-color)';
+        }
+      });
+    }
+
+    function openLesson(lessonId) {
+      currentLesson = lessonId;
+      renderLessonContent(lessonId);
+      showView('current');
+    }
+
+    function renderLessonContent(lessonId) {
+      const lesson = lessons[lessonId];
+      if (!lesson) return;
+
+      const container = document.getElementById('lesson-content');
+      const progress = getLessonProgress(lessonId);
+      
+      let html = `
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">${lesson.icon}</span>
+            <div>
+              <h2 class="font-heading font-bold text-xl" style="color: var(--text-color);">${lesson.title}</h2>
+              <p class="text-sm" style="color: var(--secondary-color);">Module ${lessonId} of 4</p>
+            </div>
+          </div>
+          <button onclick="showView('lessons')" class="px-3 py-1.5 rounded-lg text-sm" style="background: var(--bg-color); color: var(--secondary-color);">
+            ← Back
+          </button>
+        </div>
+      `;
+
+      // Render sections
+      lesson.sections.forEach((section, idx) => {
+        html += `
+          <div class="mb-6 p-4 rounded-lg" style="background: var(--bg-color);">
+            <h3 class="font-heading font-semibold text-lg mb-3" style="color: var(--primary-color);">${section.title}</h3>
+            <div style="color: var(--text-color);">${section.content}</div>
+          </div>
+        `;
+      });
+
+      // Activity section
+      html += `
+        <div class="mb-6 p-4 rounded-lg" style="background: rgba(6, 182, 212, 0.1); border: 1px solid var(--primary-color);">
+          <h3 class="font-heading font-semibold text-lg mb-3" style="color: var(--primary-color);">${lesson.activity.title}</h3>
+          <p class="mb-3" style="color: var(--secondary-color);">${lesson.activity.description}</p>
+          <ol class="list-decimal list-inside space-y-2" style="color: var(--text-color);">
+            ${lesson.activity.tasks.map(task => `<li class="text-sm">${task}</li>`).join('')}
+          </ol>
+        </div>
+      `;
+
+      // Quiz section
+      html += `
+        <div class="p-4 rounded-lg" style="background: rgba(139, 92, 246, 0.1); border: 1px solid #8b5cf6;">
+          <h3 class="font-heading font-semibold text-lg mb-4" style="color: #8b5cf6;">📝 Module ${lessonId} Quiz</h3>
+          <div id="quiz-container-${lessonId}">
+            ${renderQuiz(lessonId)}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function renderQuiz(lessonId) {
+      const lesson = lessons[lessonId];
+      currentQuizAnswers[lessonId] = currentQuizAnswers[lessonId] || {};
+      
+      let html = '';
+      lesson.quiz.forEach((q, idx) => {
+        const selected = currentQuizAnswers[lessonId][idx];
+        html += `
+          <div class="mb-6 p-4 rounded-lg" style="background: var(--surface-color);">
+            <p class="font-medium mb-3" style="color: var(--text-color);">${idx + 1}. ${q.question}</p>
+            <div class="space-y-2">
+              ${q.options.map((opt, optIdx) => `
+                <div class="quiz-option p-3 rounded-lg border-2 ${selected === optIdx ? 'selected' : ''}" 
+                     style="border-color: ${selected === optIdx ? 'var(--primary-color)' : 'transparent'}; background: ${selected === optIdx ? 'rgba(6, 182, 212, 0.1)' : 'var(--bg-color)'};"
+                     onclick="selectAnswer(${lessonId}, ${idx}, ${optIdx})">
+                  <span class="text-sm" style="color: var(--text-color);">${String.fromCharCode(65 + optIdx)}. ${opt}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div id="feedback-${lessonId}-${idx}" class="mt-3 hidden"></div>
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="flex justify-center gap-4">
+          <button onclick="submitQuiz(${lessonId})" class="px-6 py-2 rounded-lg font-medium transition-all" style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: white;">
+            Submit Quiz
+          </button>
+          <button onclick="resetQuiz(${lessonId})" class="px-6 py-2 rounded-lg font-medium" style="background: var(--bg-color); color: var(--secondary-color);">
+            Reset
+          </button>
+        </div>
+        <div id="quiz-result-${lessonId}" class="mt-4 hidden"></div>
+      `;
+
+      return html;
+    }
+
+    function selectAnswer(lessonId, questionIdx, optionIdx) {
+      currentQuizAnswers[lessonId] = currentQuizAnswers[lessonId] || {};
+      currentQuizAnswers[lessonId][questionIdx] = optionIdx;
+      
+      // Update UI
+      const container = document.getElementById(`quiz-container-${lessonId}`);
+      if (container) {
+        container.innerHTML = renderQuiz(lessonId);
+      }
+    }
+
+    async function submitQuiz(lessonId) {
+      const lesson = lessons[lessonId];
+      const answers = currentQuizAnswers[lessonId] || {};
+      let correct = 0;
+
+      lesson.quiz.forEach((q, idx) => {
+        const feedbackEl = document.getElementById(`feedback-${lessonId}-${idx}`);
+        if (feedbackEl) {
+          const isCorrect = answers[idx] === q.correct;
+          if (isCorrect) correct++;
+          
+          feedbackEl.classList.remove('hidden');
+          feedbackEl.innerHTML = `
+            <div class="p-3 rounded-lg" style="background: ${isCorrect ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)'};">
+              <p class="font-medium text-sm" style="color: ${isCorrect ? '#10b981' : '#ef4444'};">
+                ${isCorrect ? '✓ Correct!' : '✗ Incorrect'}
+              </p>
+              <p class="text-sm mt-1" style="color: var(--secondary-color);">${q.explanation}</p>
+            </div>
+          `;
+        }
+
+        // Update option styling
+        const options = document.querySelectorAll(`[onclick^="selectAnswer(${lessonId}, ${idx},"]`);
+        options.forEach((opt, optIdx) => {
+          opt.classList.remove('selected');
+          if (optIdx === q.correct) {
+            opt.classList.add('correct');
+            opt.style.borderColor = '#10b981';
+            opt.style.background = 'rgba(16, 185, 129, 0.2)';
+          } else if (optIdx === answers[idx] && optIdx !== q.correct) {
+            opt.classList.add('incorrect');
+            opt.style.borderColor = '#ef4444';
+            opt.style.background = 'rgba(239, 68, 68, 0.2)';
+          }
+        });
+      });
+
+      const score = Math.round((correct / lesson.quiz.length) * 100);
+      const resultEl = document.getElementById(`quiz-result-${lessonId}`);
+      if (resultEl) {
+        resultEl.classList.remove('hidden');
+        resultEl.innerHTML = `
+          <div class="text-center p-4 rounded-lg" style="background: ${score >= 60 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)'};">
+            <p class="font-heading text-2xl font-bold" style="color: ${score >= 60 ? '#10b981' : '#ef4444'};">
+              ${score}%
+            </p>
+            <p style="color: var(--secondary-color);">
+              ${correct} out of ${lesson.quiz.length} correct
+              ${score >= 60 ? ' - Great job!' : ' - Keep studying!'}
+            </p>
+          </div>
+        `;
+      }
+
+      // Save progress
+      if (window.dataSdk && progressData.length < 999) {
+        const existing = progressData.find(p => p.lessonId === String(lessonId));
+        if (existing) {
+          existing.completed = score >= 60;
+          existing.quizScore = score;
+          existing.completedAt = new Date().toISOString();
+          await window.dataSdk.update(existing);
+        } else {
+          await window.dataSdk.create({
+            id: `lesson-${lessonId}-${Date.now()}`,
+            lessonId: String(lessonId),
+            completed: score >= 60,
+            quizScore: score,
+            completedAt: new Date().toISOString()
+          });
+        }
+      }
+    }
+
+    function resetQuiz(lessonId) {
+      currentQuizAnswers[lessonId] = {};
+      const container = document.getElementById(`quiz-container-${lessonId}`);
+      if (container) {
+        container.innerHTML = renderQuiz(lessonId);
+      }
+    }
+
+    function getLessonProgress(lessonId) {
+      const record = progressData.find(p => p.lessonId === String(lessonId));
+      return record || null;
+    }
+
+    function updateProgressUI() {
+      // Update lesson cards
+      [1, 2, 3, 4].forEach(id => {
+        const progress = getLessonProgress(id);
+        const progressBar = document.getElementById(`lesson-progress-${id}`);
+        const statusEl = document.getElementById(`lesson-status-${id}`);
+        
+        if (progress) {
+          const pct = progress.completed ? 100 : progress.quizScore || 0;
+          if (progressBar) progressBar.style.width = `${pct}%`;
+          if (statusEl) {
+            statusEl.textContent = progress.completed ? 'Completed ✓' : `${progress.quizScore}%`;
+            statusEl.style.color = progress.completed ? '#10b981' : 'var(--primary-color)';
+          }
+        }
+      });
+
+      // Update overall progress
+      const completedCount = progressData.filter(p => p.completed).length;
+      const overallProgress = Math.round((completedCount / 4) * 100);
+      
+      const progressBar = document.getElementById('progress-bar');
+      const progressText = document.getElementById('progress-text');
+      if (progressBar) progressBar.style.width = `${overallProgress}%`;
+      if (progressText) progressText.textContent = `${overallProgress}%`;
+
+      // Update progress view
+      const progressDetails = document.getElementById('progress-details');
+      if (progressDetails) {
+        if (progressData.length === 0) {
+          progressDetails.innerHTML = '<p style="color: var(--secondary-color);">Complete lessons and quizzes to track your progress here.</p>';
+        } else {
+          let html = `
+            <div class="mb-4 p-4 rounded-lg" style="background: var(--bg-color);">
+              <div class="flex justify-between items-center mb-2">
+                <span style="color: var(--text-color);">Overall Completion</span>
+                <span class="font-bold" style="color: var(--primary-color);">${completedCount}/4 Modules</span>
+              </div>
+              <div class="h-3 rounded-full overflow-hidden" style="background: rgba(100, 116, 139, 0.3);">
+                <div class="h-full progress-fill" style="width: ${overallProgress}%;"></div>
+              </div>
+            </div>
+          `;
+
+          [1, 2, 3, 4].forEach(id => {
+            const lesson = lessons[id];
+            const progress = getLessonProgress(id);
+            html += `
+              <div class="flex items-center justify-between p-3 rounded-lg mb-2" style="background: var(--bg-color);">
+                <div class="flex items-center gap-3">
+                  <span class="text-xl">${lesson.icon}</span>
+                  <span style="color: var(--text-color);">${lesson.title}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${progress ? `
+                    <span class="text-sm" style="color: ${progress.completed ? '#10b981' : 'var(--secondary-color)'};">
+                      ${progress.quizScore}%
+                    </span>
+                    ${progress.completed ? '<span style="color: #10b981;">✓</span>' : ''}
+                  ` : '<span class="text-sm" style="color: var(--secondary-color);">Not started</span>'}
+                </div>
+              </div>
+            `;
+          });
+
+          progressDetails.innerHTML = html;
+        }
+      }
+    }
+
+    // Initialize
+    initSDKs();
+    applyConfig();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d85fbf635e04553',t:'MTc3Mjg0ODU5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
